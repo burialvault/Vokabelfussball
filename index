@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mission Tempora – Latein Klasse 8</title>
+  <style>
+    :root{
+      --bg:#151526;
+      --panel:#22223a;
+      --panel2:#2d2d4d;
+      --gold:#ffd166;
+      --accent:#7bdff2;
+      --green:#70e000;
+      --red:#ff5c8a;
+      --text:#f7f7ff;
+      --muted:#c9c9dd;
+      --shadow:0 14px 35px rgba(0,0,0,.35);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(123,223,242,.2), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(255,209,102,.16), transparent 35%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    header{
+      padding:24px;
+      text-align:center;
+      background:linear-gradient(135deg,#252545,#111122);
+      border-bottom:2px solid rgba(255,255,255,.08);
+    }
+    h1{margin:0;font-size:clamp(2rem,5vw,4rem);letter-spacing:.5px}
+    h2{margin-top:0;color:var(--gold)}
+    .subtitle{color:var(--muted);font-size:1.05rem;margin:.5rem auto 0;max-width:850px}
+    main{max-width:1150px;margin:0 auto;padding:24px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+    .card{
+      background:linear-gradient(180deg,var(--panel),var(--panel2));
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:var(--shadow);
+    }
+    .statusbar{
+      position:sticky;
+      top:0;
+      z-index:5;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+      gap:12px;
+      padding:14px;
+      background:rgba(21,21,38,.88);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .stat{
+      background:rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:12px;
+      text-align:center;
+      font-weight:700;
+    }
+    .stat span{display:block;color:var(--gold);font-size:1.25rem}
+    button{
+      border:0;
+      border-radius:16px;
+      padding:13px 17px;
+      background:linear-gradient(135deg,var(--accent),#b2f7ef);
+      color:#111122;
+      font-weight:800;
+      cursor:pointer;
+      transition:.18s transform,.18s filter;
+      box-shadow:0 8px 18px rgba(0,0,0,.25);
+    }
+    button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+    button.secondary{background:linear-gradient(135deg,#ffd166,#fcbf49)}
+    button.danger{background:linear-gradient(135deg,#ff5c8a,#ffcad4)}
+    button.ghost{background:rgba(255,255,255,.1);color:var(--text);border:1px solid rgba(255,255,255,.18)}
+    button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .choice{
+      width:100%;
+      text-align:left;
+      margin:8px 0;
+      background:rgba(255,255,255,.08);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .choice.correct{outline:3px solid var(--green)}
+    .choice.wrong{outline:3px solid var(--red)}
+    .hidden{display:none!important}
+    .progress{
+      width:100%;
+      height:18px;
+      border-radius:999px;
+      background:rgba(255,255,255,.12);
+      overflow:hidden;
+      margin:10px 0;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--gold),var(--green));
+      transition:.35s width;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      margin:5px;
+      padding:8px 11px;
+      border-radius:999px;
+      background:rgba(255,209,102,.16);
+      border:1px solid rgba(255,209,102,.45);
+      color:var(--gold);
+      font-weight:700;
+    }
+    .area{
+      border-left:6px solid var(--accent);
+      cursor:pointer;
+    }
+    .area.locked{
+      opacity:.45;
+      cursor:not-allowed;
+      filter:grayscale(.5);
+    }
+    .taskbox{
+      font-size:1.2rem;
+      line-height:1.6;
+      background:rgba(0,0,0,.16);
+      padding:18px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.1);
+      margin:15px 0;
+    }
+    input, select{
+      width:100%;
+      padding:13px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.2);
+      background:#111122;
+      color:var(--text);
+      font-size:1rem;
+    }
+    .feedback{
+      min-height:54px;
+      margin-top:12px;
+      padding:13px;
+      border-radius:16px;
+      background:rgba(255,255,255,.08);
+      color:var(--muted);
+    }
+    .feedback.ok{border:2px solid var(--green);color:#d8ffd1}
+    .feedback.no{border:2px solid var(--red);color:#ffe0e8}
+    .pill{display:inline-block;padding:5px 9px;border-radius:999px;background:rgba(123,223,242,.15);color:var(--accent);font-weight:800}
+    .latin{font-family:Georgia,serif;font-size:1.3rem;color:#fff7d6}
+    .small{font-size:.92rem;color:var(--muted)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .dropzone{
+      min-height:50px;
+      border:2px dashed rgba(255,255,255,.25);
+      border-radius:14px;
+      padding:10px;
+      margin:8px 0;
+      background:rgba(255,255,255,.05);
+    }
+    .token{
+      display:inline-block;
+      padding:9px 12px;
+      margin:5px;
+      border-radius:12px;
+      background:rgba(255,255,255,.13);
+      border:1px solid rgba(255,255,255,.2);
+      cursor:grab;
+      font-weight:700;
+    }
+    .token.selected{outline:3px solid var(--gold)}
+    footer{text-align:center;color:var(--muted);padding:28px}
+    @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+    .pop{animation:pop .35s ease}
+  </style>
+</head>
+<body>
+<header>
+  <h1>⚔️ Mission Tempora</h1>
+  <p class="subtitle">Ein Gamification-Training zu Reflexivpronomen, Imperfekt, Perfekt und Plusquamperfekt im Aktiv – ohne Passiv, Futur und Deponentien.</p>
+</header>
+
+<div class="statusbar">
+  <div class="stat">Spieler<span id="playerView">---</span></div>
+  <div class="stat">Level<span id="levelView">1</span></div>
+  <div class="stat">XP<span id="xpView">0</span></div>
+  <div class="stat">Denarii<span id="coinsView">0</span></div>
+  <div class="stat">Fortschritt<span id="progressView">0%</span></div>
+</div>
+
+<main>
+  <section id="start" class="card">
+    <h2>Willkommen, discipula oder discipulus!</h2>
+    <p>Du reist mit Aeneas durch vier Trainingsgebiete. In jedem Gebiet löst du Aufgaben, sammelst XP und schaltest Abzeichen frei.</p>
+    <p class="small">Hinweis für Lehrkräfte: Der Wortschatz steht im JavaScript-Bereich <b>VOCABULARIUM</b> und kann leicht ersetzt werden.</p>
+    <label>Spielername</label>
+    <input id="playerName" placeholder="z. B. Julia" maxlength="20"/>
+    <br><br>
+    <div class="row">
+      <button onclick="startGame()">Spiel starten</button>
+      <button class="ghost" onclick="showInstructions()">Anleitung</button>
+      <button class="danger" onclick="resetGame()">Spielstand löschen</button>
+    </div>
+    <div id="instructions" class="feedback hidden">
+      Löse pro Gebiet mehrere Aufgaben. Bei richtigen Antworten erhältst du XP und Denarii. Nach genug Punkten steigst du im Level auf. Nach jedem Gebiet bekommst du ein Badge.
+    </div>
+  </section>
+
+  <section id="map" class="hidden">
+    <div class="card">
+      <h2>🗺️ Reisekarte</h2>
+      <div class="progress"><div id="mainBar" class="bar"></div></div>
+      <div id="badges"></div>
+    </div>
+    <div class="grid" id="areaGrid"></div>
+  </section>
+
+  <section id="play" class="hidden card">
+    <div class="row">
+      <button class="ghost" onclick="backToMap()">← Karte</button>
+      <span class="pill" id="areaTitle"></span>
+      <span class="pill" id="taskCounter"></span>
+    </div>
+    <h2 id="taskHeading"></h2>
+    <div id="taskContent"></div>
+    <div id="feedback" class="feedback">Wähle oder schreibe eine Antwort.</div>
+    <div class="row">
+      <button id="checkBtn" onclick="checkCurrent()">Antwort prüfen</button>
+      <button id="nextBtn" class="secondary hidden" onclick="nextTask()">Weiter</button>
+    </div>
+  </section>
+
+  <section id="final" class="hidden card">
+    <h2>🏛️ Triumph im Forum Romanum</h2>
+    <p id="finalText"></p>
+    <div id="certificate" class="card" style="background:#f7f1dc;color:#221a10">
+      <h2 style="color:#8a5a00">CERTIFICATUM</h2>
+      <p><b id="certName"></b> hat die Mission Tempora erfolgreich abgeschlossen.</p>
+      <p>Trainiert wurden: Reflexivpronomen, Imperfekt, Perfekt und Plusquamperfekt im Aktiv.</p>
+      <p><b>XP:</b> <span id="certXP"></span> | <b>Badges:</b> <span id="certBadges"></span></p>
+      <p><b>Datum:</b> <span id="certDate"></span></p>
+    </div>
+    <br>
+    <button onclick="window.print()">Zertifikat drucken / als PDF speichern</button>
+  </section>
+</main>
+
+<footer>
+  Mission Tempora – Latein Klasse 8
+</footer>
+
+<script>
+/* ==========================================================
+   VOCABULARIUM – hier kann der Lehrbuchwortschatz ersetzt werden.
+   Nur aktive Verbformen verwenden. Keine Futur-, Passiv- oder Deponentienformen.
+   ========================================================== */
+const vocab = {
+  verbs: [
+    {inf:"amare", de:"lieben", perf:"amavit", plq:"amaverat", impf:"amabat"},
+    {inf:"videre", de:"sehen", perf:"vidit", plq:"viderat", impf:"videbat"},
+    {inf:"monere", de:"ermahnen/warnen", perf:"monuit", plq:"monuerat", impf:"monebat"},
+    {inf:"dicere", de:"sagen", perf:"dixit", plq:"dixerat", impf:"dicebat"},
+    {inf:"venire", de:"kommen", perf:"venit", plq:"venerat", impf:"veniebat"},
+    {inf:"petere", de:"aufsuchen/erstreben", perf:"petivit", plq:"petiverat", impf:"petebat"},
+    {inf:"parare", de:"vorbereiten", perf:"paravit", plq:"paraverat", impf:"parabat"},
+    {inf:"relinquere", de:"verlassen", perf:"reliquit", plq:"reliquerat", impf:"relinquebat"},
+    {inf:"quaerere", de:"suchen", perf:"quaesivit", plq:"quaesiverat", impf:"quaerebat"},
+    {inf:"mittere", de:"schicken", perf:"misit", plq:"miserat", impf:"mittebat"},
+    {inf:"vocare", de:"rufen", perf:"vocavit", plq:"vocaverat", impf:"vocabat"},
+    {inf:"audire", de:"hören", perf:"audivit", plq:"audiverat", impf:"audiebat"},
+    {inf:"capere", de:"nehmen/ergreifen", perf:"cepit", plq:"ceperat", impf:"capiebat"},
+    {inf:"tenere", de:"halten", perf:"tenuit", plq:"tenuerat", impf:"tenebat"},
+    {inf:"properare", de:"eilen", perf:"properavit", plq:"properaverat", impf:"properabat"}
+  ],
+  nouns: [
+    {lat:"Aeneas", de:"Aeneas"}, {lat:"Dido", de:"Dido"}, {lat:"Mercurius", de:"Mercurius"},
+    {lat:"Iuppiter", de:"Jupiter"}, {lat:"Troia", de:"Troja"}, {lat:"Italia", de:"Italien"},
+    {lat:"patria", de:"Heimat"}, {lat:"milites", de:"Soldaten"}, {lat:"Roma", de:"Rom"},
+    {lat:"deus", de:"Gott"}, {lat:"regina", de:"Königin"}, {lat:"nuntius", de:"Bote"}
+  ]
+};
+
+const areas = [
+  {
+    id:"reflexive",
+    title:"Speculum Sibi – Reflexivpronomen",
+    badge:"🪞 Reflexiv-Meister",
+    intro:"Erkenne, wann sich se/sibi auf das Subjekt bezieht.",
+    tasks:[
+      {type:"mc", q:"Wähle die passende Ergänzung: Aeneas ____ laudavit.", options:["se","eum","ei"], answer:"se", explain:"se bezieht sich auf das Subjekt Aeneas: Aeneas lobte sich."},
+      {type:"mc", q:"Dido ____ dixit: „Aeneas me reliquit.“", options:["sibi","eum","eam"], answer:"sibi", explain:"sibi bedeutet hier: zu sich / sich selbst."},
+      {type:"input", q:"Übersetze: Aeneas se parabat.", answer:["Aeneas bereitete sich vor","aeneas bereitete sich vor"], explain:"se bezieht sich auf Aeneas."},
+      {type:"mc", q:"Welche Übersetzung passt? Mercurius Aeneam monet, sed Aeneas se defendit.", options:["Aeneas verteidigt ihn.","Aeneas verteidigt sich.","Mercurius verteidigt Aeneas."], answer:"Aeneas verteidigt sich.", explain:"se verweist auf das Subjekt Aeneas."},
+      {type:"sort", q:"Ordne den Satz richtig.", tokens:["Dido","sibi","dixit"], answer:"Dido sibi dixit", explain:"Subjekt + Reflexivpronomen + Prädikat."}
+    ]
+  },
+  {
+    id:"imperfect",
+    title:"Vallis Temporum – Imperfekt",
+    badge:"⏳ Imperfekt-Profi",
+    intro:"Bestimme und übersetze Handlungen, die im Hintergrund liefen oder wiederholt geschahen.",
+    tasks:[
+      {type:"mc", q:"Welche Form steht im Imperfekt?", options:["monuit","monebat","monuerat"], answer:"monebat", explain:"-ba- ist ein typisches Imperfektzeichen."},
+      {type:"mc", q:"Übersetze: Aeneas Italiam petebat.", options:["Aeneas suchte Italien auf.","Aeneas hat Italien aufgesucht.","Aeneas hatte Italien aufgesucht."], answer:"Aeneas suchte Italien auf.", explain:"petebat = Imperfekt."},
+      {type:"input", q:"Bilde das Imperfekt zu videre, 3. Pers. Sg.", answer:["videbat"], explain:"videre → videbat."},
+      {type:"mc", q:"Dido Aeneam amabat. Welche Zeitform?", options:["Perfekt","Imperfekt","Plusquamperfekt"], answer:"Imperfekt", explain:"amabat steht im Imperfekt."},
+      {type:"sort", q:"Ordne den Satz richtig.", tokens:["Mercurius","Aeneam","monebat"], answer:"Mercurius Aeneam monebat", explain:"Mercurius warnte Aeneas."}
+    ]
+  },
+  {
+    id:"perfect",
+    title:"Porta Factorum – Perfekt",
+    badge:"🏅 Perfekt-Held",
+    intro:"Erkenne abgeschlossene Handlungen im Perfekt.",
+    tasks:[
+      {type:"mc", q:"Welche Form steht im Perfekt?", options:["videbat","viderat","vidit"], answer:"vidit", explain:"vidit = er/sie/es sah / hat gesehen."},
+      {type:"mc", q:"Übersetze: Mercurius Aeneam monuit.", options:["Mercurius warnte Aeneas.","Mercurius hatte Aeneas gewarnt.","Mercurius warnte Aeneas immer wieder."], answer:"Mercurius warnte Aeneas.", explain:"monuit ist Perfekt."},
+      {type:"input", q:"Bilde das Perfekt zu mittere, 3. Pers. Sg.", answer:["misit"], explain:"mittere → misit."},
+      {type:"mc", q:"Aeneas patriam quaesivit. Welche Zeitform?", options:["Imperfekt","Perfekt","Plusquamperfekt"], answer:"Perfekt", explain:"quaesivit steht im Perfekt."},
+      {type:"sort", q:"Ordne den Satz richtig.", tokens:["Dido","Aeneam","vocavit"], answer:"Dido Aeneam vocavit", explain:"Dido rief Aeneas."}
+    ]
+  },
+  {
+    id:"pluperfect",
+    title:"Mons Anteactorum – Plusquamperfekt",
+    badge:"🏛️ Plusquamperfekt-Experte",
+    intro:"Erkenne Vorzeitigkeit: Was war schon vorher geschehen?",
+    tasks:[
+      {type:"mc", q:"Welche Form steht im Plusquamperfekt?", options:["parabat","paravit","paraverat"], answer:"paraverat", explain:"-erat zeigt häufig das Plusquamperfekt an."},
+      {type:"mc", q:"Übersetze: Iuppiter Mercurium miserat.", options:["Jupiter schickte Mercurius.","Jupiter hatte Mercurius geschickt.","Jupiter schickte Mercurius immer wieder."], answer:"Jupiter hatte Mercurius geschickt.", explain:"miserat = hatte geschickt."},
+      {type:"input", q:"Bilde das Plusquamperfekt zu audire, 3. Pers. Sg.", answer:["audiverat"], explain:"audire → audiverat."},
+      {type:"mc", q:"Aeneas Troiam reliquerat. Welche Zeitform?", options:["Perfekt","Imperfekt","Plusquamperfekt"], answer:"Plusquamperfekt", explain:"reliquerat steht im Plusquamperfekt."},
+      {type:"sort", q:"Ordne den Satz richtig.", tokens:["Aeneas","patriam","quaesiverat"], answer:"Aeneas patriam quaesiverat", explain:"Aeneas hatte eine Heimat gesucht."}
+    ]
+  },
+  {
+    id:"mixed",
+    title:"Arena Maxima – Gemischte Prüfung",
+    badge:"⚔️ Tempora-Champion",
+    intro:"Jetzt wird alles gemischt.",
+    tasks:[
+      {type:"mc", q:"Bestimme: Dido Aeneam viderat.", options:["Imperfekt","Perfekt","Plusquamperfekt"], answer:"Plusquamperfekt", explain:"viderat = hatte gesehen."},
+      {type:"mc", q:"Bestimme: Milites properabant.", options:["Imperfekt","Perfekt","Plusquamperfekt"], answer:"Imperfekt", explain:"properabant = sie eilten / waren dabei zu eilen."},
+      {type:"mc", q:"Bestimme: Mercurius venit.", options:["Imperfekt","Perfekt","Plusquamperfekt"], answer:"Perfekt", explain:"venit kann Präsens oder Perfekt sein; hier im Kontext als Perfekt: er kam."},
+      {type:"input", q:"Ergänze das Reflexivpronomen: Aeneas ____ defendit.", answer:["se"], explain:"se = sich."},
+      {type:"sort", q:"Ordne den Satz richtig.", tokens:["Aeneas","se","paraverat"], answer:"Aeneas se paraverat", explain:"Aeneas hatte sich vorbereitet."}
+    ]
+  }
+];
+
+let state = {
+  player:"---",
+  xp:0,
+  coins:0,
+  level:1,
+  completed:{},
+  badges:[],
+  currentArea:null,
+  currentIndex:0,
+  selectedAnswer:null,
+  sortedTokens:[]
+};
+
+function save(){localStorage.setItem("missionTemporaState", JSON.stringify(state));}
+function load(){
+  const raw = localStorage.getItem("missionTemporaState");
+  if(raw){state = JSON.parse(raw);}
+  updateUI();
+}
+function startGame(){
+  const name = document.getElementById("playerName").value.trim();
+  state.player = name || state.player || "Discipulus";
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("map").classList.remove("hidden");
+  save(); updateUI(); renderMap();
+}
+function showInstructions(){
+  document.getElementById("instructions").classList.toggle("hidden");
+}
+function resetGame(){
+  if(confirm("Spielstand wirklich löschen?")){
+    localStorage.removeItem("missionTemporaState");
+    location.reload();
+  }
+}
+function updateUI(){
+  document.getElementById("playerView").textContent = state.player || "---";
+  document.getElementById("xpView").textContent = state.xp;
+  document.getElementById("coinsView").textContent = state.coins;
+  state.level = Math.max(1, Math.floor(state.xp/100)+1);
+  document.getElementById("levelView").textContent = state.level;
+  const pct = Math.round((Object.keys(state.completed).length / areas.length)*100);
+  document.getElementById("progressView").textContent = pct + "%";
+  document.getElementById("mainBar").style.width = pct + "%";
+  document.getElementById("badges").innerHTML = state.badges.length ? state.badges.map(b=>`<span class="badge">${b}</span>`).join("") : "<span class='small'>Noch keine Badges gesammelt.</span>";
+}
+function renderMap(){
+  const grid = document.getElementById("areaGrid");
+  grid.innerHTML = "";
+  areas.forEach((area, i)=>{
+    const unlocked = i===0 || state.completed[areas[i-1].id];
+    const done = state.completed[area.id];
+    const card = document.createElement("div");
+    card.className = "card area" + (unlocked ? "" : " locked");
+    card.innerHTML = `<h2>${done ? "✅" : unlocked ? "🔓" : "🔒"} ${area.title}</h2>
+      <p>${area.intro}</p>
+      <p><b>Badge:</b> ${area.badge}</p>
+      <button ${unlocked ? "" : "disabled"}>${done ? "Wiederholen" : "Starten"}</button>`;
+    if(unlocked){card.onclick = ()=>openArea(area.id);}
+    grid.appendChild(card);
+  });
+}
+function openArea(id){
+  state.currentArea = id;
+  state.currentIndex = 0;
+  state.selectedAnswer = null;
+  state.sortedTokens = [];
+  document.getElementById("map").classList.add("hidden");
+  document.getElementById("play").classList.remove("hidden");
+  renderTask();
+}
+function backToMap(){
+  document.getElementById("play").classList.add("hidden");
+  document.getElementById("map").classList.remove("hidden");
+  renderMap(); updateUI();
+}
+function currentArea(){return areas.find(a=>a.id===state.currentArea);}
+function currentTask(){return currentArea().tasks[state.currentIndex];}
+function renderTask(){
+  const area = currentArea();
+  const task = currentTask();
+  document.getElementById("areaTitle").textContent = area.title;
+  document.getElementById("taskCounter").textContent = `Aufgabe ${state.currentIndex+1}/${area.tasks.length}`;
+  document.getElementById("taskHeading").textContent = task.q;
+  document.getElementById("feedback").className = "feedback";
+  document.getElementById("feedback").textContent = "Wähle oder schreibe eine Antwort.";
+  document.getElementById("nextBtn").classList.add("hidden");
+  document.getElementById("checkBtn").disabled = false;
+  state.selectedAnswer = null;
+  state.sortedTokens = [];
+  const box = document.getElementById("taskContent");
+  box.innerHTML = "";
+
+  if(task.type === "mc"){
+    task.options.forEach(opt=>{
+      const btn = document.createElement("button");
+      btn.className = "choice";
+      btn.textContent = opt;
+      btn.onclick = ()=>{
+        document.querySelectorAll(".choice").forEach(b=>b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.selectedAnswer = opt;
+      };
+      box.appendChild(btn);
+    });
+  }
+  if(task.type === "input"){
+    box.innerHTML = `<div class="taskbox"><input id="textAnswer" placeholder="Antwort eintippen..."></div>`;
+    setTimeout(()=>document.getElementById("textAnswer").focus(), 50);
+  }
+  if(task.type === "sort"){
+    box.innerHTML = `<p class="small">Klicke die Wörter in der richtigen Reihenfolge an.</p><div id="tokens"></div><div class="dropzone" id="dropzone">Dein Satz: </div>`;
+    const shuffled = [...task.tokens].sort(()=>Math.random()-0.5);
+    const tokens = document.getElementById("tokens");
+    shuffled.forEach(tok=>{
+      const span = document.createElement("span");
+      span.className = "token";
+      span.textContent = tok;
+      span.onclick = ()=>{
+        if(span.classList.contains("selected")) return;
+        span.classList.add("selected");
+        state.sortedTokens.push(tok);
+        document.getElementById("dropzone").textContent = "Dein Satz: " + state.sortedTokens.join(" ");
+      };
+      tokens.appendChild(span);
+    });
+    const undo = document.createElement("button");
+    undo.className = "ghost";
+    undo.textContent = "Zurücksetzen";
+    undo.onclick = ()=>{
+      state.sortedTokens = [];
+      document.querySelectorAll(".token").forEach(t=>t.classList.remove("selected"));
+      document.getElementById("dropzone").textContent = "Dein Satz: ";
+    };
+    box.appendChild(undo);
+  }
+}
+function normalize(s){return String(s).trim().toLowerCase().replace(/[.!?]/g,"").replace(/\s+/g," ");}
+function checkCurrent(){
+  const task = currentTask();
+  let correct = false;
+  let given = "";
+  if(task.type === "mc"){
+    given = state.selectedAnswer;
+    if(!given){feedback(false,"Bitte wähle zuerst eine Antwort."); return;}
+    correct = given === task.answer;
+    document.querySelectorAll(".choice").forEach(b=>{
+      if(b.textContent === task.answer) b.classList.add("correct");
+      else if(b.textContent === given) b.classList.add("wrong");
+    });
+  }
+  if(task.type === "input"){
+    given = document.getElementById("textAnswer").value;
+    correct = Array.isArray(task.answer) ? task.answer.map(normalize).includes(normalize(given)) : normalize(given) === normalize(task.answer);
+  }
+  if(task.type === "sort"){
+    given = state.sortedTokens.join(" ");
+    correct = normalize(given) === normalize(task.answer);
+  }
+  if(correct){
+    state.xp += 20;
+    state.coins += 5;
+    feedback(true,"Richtig! " + task.explain + " (+20 XP, +5 Denarii)");
+  } else {
+    feedback(false,"Noch nicht. " + task.explain + " Richtige Antwort: " + (Array.isArray(task.answer) ? task.answer[0] : task.answer));
+  }
+  document.getElementById("checkBtn").disabled = true;
+  document.getElementById("nextBtn").classList.remove("hidden");
+  updateUI(); save();
+}
+function feedback(ok,msg){
+  const f = document.getElementById("feedback");
+  f.className = "feedback " + (ok ? "ok pop" : "no");
+  f.textContent = msg;
+}
+function nextTask(){
+  const area = currentArea();
+  if(state.currentIndex < area.tasks.length-1){
+    state.currentIndex++;
+    renderTask();
+  } else {
+    completeArea();
+  }
+}
+function completeArea(){
+  const area = currentArea();
+  state.completed[area.id] = true;
+  if(!state.badges.includes(area.badge)){
+    state.badges.push(area.badge);
+    state.xp += 50;
+    state.coins += 20;
+  }
+  save(); updateUI();
+  if(Object.keys(state.completed).length === areas.length){
+    showFinal();
+  } else {
+    backToMap();
+  }
+}
+function showFinal(){
+  document.getElementById("play").classList.add("hidden");
+  document.getElementById("map").classList.add("hidden");
+  document.getElementById("final").classList.remove("hidden");
+  document.getElementById("finalText").textContent = `${state.player}, du hast alle Gebiete gemeistert.`;
+  document.getElementById("certName").textContent = state.player;
+  document.getElementById("certXP").textContent = state.xp;
+  document.getElementById("certBadges").textContent = state.badges.join(", ");
+  document.getElementById("certDate").textContent = new Date().toLocaleDateString("de-DE");
+}
+load();
+if(state.player && state.player !== "---"){
+  document.getElementById("playerName").value = state.player;
+}
+</script>
+</body>
+</html>
